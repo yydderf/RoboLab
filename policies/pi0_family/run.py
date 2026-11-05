@@ -9,6 +9,7 @@ Covers pi0, pi0_fast, pi05, paligemma, and paligemma_fast — all served by
 """
 
 import argparse
+import functools
 import sys
 import traceback
 
@@ -32,6 +33,14 @@ parser.add_argument("--open-loop-horizon", "--open_loop_horizon", type=int, defa
                     help=("Number of actions to execute from each predicted chunk before "
                           "requesting a new one. If omitted, the client uses its per-variant "
                           "default. Must match the model's action_horizon for best performance."))
+parser.add_argument("--ws-open-timeout", "--ws_open_timeout", type=float, default=300.0,
+                    help="Seconds to wait for the WebSocket handshake with the policy server (default: 300).")
+parser.add_argument("--ws-ping-interval", "--ws_ping_interval", type=float, default=60.0,
+                    help="Seconds between WebSocket keepalive pings (default: 60).")
+parser.add_argument("--ws-ping-timeout", "--ws_ping_timeout", type=float, default=600.0,
+                    help=("Seconds to wait for a keepalive pong before dropping the connection (default: 600). "
+                          "The policy server cannot answer pings while running inference, so this must "
+                          "exceed the slowest expected inference time."))
 parser.add_argument("--enable-verbose", "--enable_verbose", action="store_true",
                     help="Verbose output (default: False).")
 parser.add_argument("--enable-debug", "--enable_debug", action="store_true",
@@ -59,7 +68,20 @@ simulation_app = app_launcher.app
 import robolab.constants  # noqa: E402
 from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs  # noqa: E402
 
+import websockets.sync.client  # noqa: E402
+
 from policies.pi0_family.client import Pi0DroidJointposClient  # noqa: E402
+
+# openpi's WebsocketClientPolicy calls websockets.sync.client.connect() with the
+# library defaults (20 s ping interval/timeout, 10 s open timeout). The policy
+# server blocks its event loop during inference and can't answer pings, so slow
+# inference drops the connection. Patch in longer defaults for every connect.
+websockets.sync.client.connect = functools.partial(
+    websockets.sync.client.connect,
+    open_timeout=args_cli.ws_open_timeout,
+    ping_interval=args_cli.ws_ping_interval,
+    ping_timeout=args_cli.ws_ping_timeout,
+)
 
 robolab.constants.ENABLE_SUBTASK_PROGRESS_CHECKING = args_cli.enable_subtask
 robolab.constants.RECORD_IMAGE_DATA = args_cli.record_image_data

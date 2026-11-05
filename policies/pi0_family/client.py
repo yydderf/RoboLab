@@ -11,6 +11,16 @@ from robolab.eval.base_client import InferenceClient
 
 logger = logging.getLogger(__name__)
 
+MAX_RETRIES = 100
+
+# Increase timeouts for longer inference times on SoCs
+PING_INTERVAL_SECS = 60
+PING_TIMEOUT_SECS = 600
+
+# Connection safeguards
+CONNECT_TIMEOUT_SECS = 300
+RECV_TIMEOUT_SECS = 300
+
 
 class Pi0DroidJointposClient(InferenceClient):
     # Per-variant action horizons. One Pi0 server class serves multiple trained
@@ -107,7 +117,7 @@ class Pi0DroidJointposClient(InferenceClient):
         }
 
     def _query_server(self, request: dict) -> dict:
-        return self._infer_with_retry(request)
+        return self._infer_with_retry(request, MAX_RETRIES)
 
     def _unpack_response(self, response: dict) -> np.ndarray:
         return np.asarray(response["actions"])

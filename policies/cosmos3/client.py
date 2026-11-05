@@ -15,6 +15,14 @@ from robolab.eval.websocket_transport import MsgPackWebSocketTransport
 
 logger = logging.getLogger(__name__)
 
+# Increase timeouts for longer inference times on SoCs
+PING_INTERVAL_SECS = 60
+PING_TIMEOUT_SECS = 600
+
+# Connection safeguards
+CONNECT_TIMEOUT_SECS = 300
+RECV_TIMEOUT_SECS = 300
+
 
 class Cosmos3Client(InferenceClient):
     """ """
@@ -50,7 +58,16 @@ class Cosmos3Client(InferenceClient):
 
     def _connect(self) -> MsgPackWebSocketTransport:
         """Connect, waiting for the policy server to start accepting connections."""
-        transport = MsgPackWebSocketTransport(self._uri, api_token=self._api_token)
+        transport = MsgPackWebSocketTransport(
+            self._uri,
+            api_token=self._api_token,
+            connect_kwargs={
+                "open_timeout": CONNECT_TIMEOUT_SECS,
+                "ping_interval": PING_INTERVAL_SECS,
+                "ping_timeout": PING_TIMEOUT_SECS,
+            },
+            metadata_timeout=RECV_TIMEOUT_SECS,
+        )
         while True:
             try:
                 transport.connect()
