@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+     SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoboLab Launcher</title>
+  <link rel="stylesheet" href="/static/launcher.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">RoboLab <span>Launcher</span></div>
+    <div class="presets">
+      <select id="preset-select" aria-label="Presets"><option value="">Presets…</option></select>
+      <button id="preset-load" class="btn ghost">Load</button>
+      <button id="preset-save" class="btn ghost">Save as…</button>
+      <button id="preset-delete" class="btn ghost danger-text">Delete</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ===================== configuration ===================== -->
+    <section class="config" aria-label="Run configuration">
+      <div class="card">
+        <h2>Policy</h2>
+        <div id="policy-tabs" class="segmented" role="tablist"></div>
+        <p id="policy-doc" class="muted small"></p>
+        <div id="policy-variant" class="fields"></div>
+      </div>
+
+      <div class="card">
+        <h2>Policy server</h2>
+        <div id="server-fields" class="fields"></div>
+        <div class="row">
+          <button id="check-server" class="btn ghost">Check connection</button>
+          <span id="check-result" class="small muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Tasks <span id="task-count" class="badge">all</span></h2>
+          <div class="row tight">
+            <button id="tasks-select-visible" class="btn ghost small">Select shown</button>
+            <button id="tasks-clear" class="btn ghost small">Clear</button>
+          </div>
+        </div>
+        <input id="task-search" type="search" placeholder="Search name, instruction or scene…" />
+        <div id="attr-chips" class="chips"></div>
+        <div id="task-list" class="task-list" role="list"></div>
+        <p class="muted small">No tasks selected runs every task in the selected task folders (or the tags below).</p>
+        <div id="task-extra-fields" class="fields"></div>
+      </div>
+
+      <div class="card">
+        <h2>Run</h2>
+        <div id="run-fields" class="fields"></div>
+      </div>
+
+      <div class="card">
+        <h2>Policy-traffic recording</h2>
+        <label class="field">
+          <span class="label">MCS_RECORD_DIR <em>optional</em></span>
+          <input id="record-dir" type="text" placeholder="e.g. output/mcs/robolab-recordings-20261204" />
+          <span class="help">Records every policy request/response byte-for-byte (see SIM_HOST_INSTRUCTIONS.md). Leave empty for a normal run. Needs 1 env.</span>
+        </label>
+      </div>
+
+      <details class="card">
+        <summary><h2>Advanced</h2></summary>
+        <div id="advanced-fields" class="fields"></div>
+        <label class="field">
+          <span class="label">Extra arguments</span>
+          <input id="extra-args" type="text" placeholder="--livestream 2 --any-other-flag value" />
+          <span class="help">Appended verbatim (split like a shell would, but never run through a shell).</span>
+        </label>
+      </details>
+
+      <div class="card launch">
+        <div class="card-head">
+          <h2>Command</h2>
+          <button id="copy-cmd" class="btn ghost small">Copy</button>
+        </div>
+        <pre id="cmd-preview" class="cmd"></pre>
+        <p id="cmd-error" class="error" hidden></p>
+        <div class="row">
+          <input id="job-label" type="text" placeholder="Label (optional)" />
+          <button id="launch" class="btn primary">Launch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== jobs ===================== -->
+    <section class="jobs" aria-label="Jobs">
+      <div class="card">
+        <div class="card-head">
+          <h2>Jobs</h2>
+          <span id="gpu-status" class="small muted"></span>
+        </div>
+        <div id="job-list" class="job-list"></div>
+      </div>
+
+      <div id="job-detail" class="card" hidden>
+        <div class="card-head">
+          <h2 id="jd-title"></h2>
+          <div class="row tight">
+            <button id="jd-reuse" class="btn ghost small">Load config</button>
+            <button id="jd-stop" class="btn danger small">Stop</button>
+            <button id="jd-delete" class="btn ghost small danger-text">Delete</button>
+          </div>
+        </div>
+        <dl id="jd-meta" class="meta"></dl>
+        <h3>Episodes <span id="jd-ep-count" class="badge"></span></h3>
+        <div id="jd-results" class="results"></div>
+        <div class="card-head">
+          <h3>Log</h3>
+          <label class="small muted"><input id="jd-follow" type="checkbox" checked /> follow</label>
+        </div>
+        <pre id="jd-log" class="log"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/launcher.js"></script>
+</body>
+</html>

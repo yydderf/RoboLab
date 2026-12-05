@@ -118,6 +118,21 @@ python policies/pi0_family/run.py --policy pi05 --disable-subtask
 python policies/pi0_family/run.py --policy pi05 --output-folder-name my_previous_run
 ```
 
+### Web Launcher
+
+Instead of typing the commands above, you can configure and launch runs from a browser: pick the policy, server host/port, tasks, output folder, GPU and any other flag, preview the exact command, then follow the live log and per-episode results.
+
+```bash
+uv run --extra isaac51 python -m launcher                 # open http://127.0.0.1:8090
+uv run --extra isaac51 python -m launcher --host 0.0.0.0  # LAN access; open the printed ?token= URL
+```
+
+- Keep `--extra isaac51` (or your Isaac extra): a plain `uv run` re-syncs the venv and removes the Isaac packages.
+- The form is generated from each `policies/*/run.py`, so new flags show up automatically.
+- Choose the GPU with the GPU selector, which sets `CUDA_VISIBLE_DEVICES`. Isaac Sim 5.1 stalls with `--device cuda:N` for N > 0.
+- Jobs keep running if the launcher restarts. Logs, job history and presets are stored in `output/launcher/`.
+- Binding to a non-loopback host always requires a token, since the launcher starts processes.
+
 ## Example Tasks
 
 See the full [Benchmark Task Library](robolab/tasks/README.md) for all 120 tasks.
