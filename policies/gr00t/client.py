@@ -12,6 +12,7 @@ import zmq
 
 from robolab.core.task.instruction import InstructionInput, instruction_text
 from robolab.eval.base_client import InferenceClient
+from robolab.eval.mcs_recorder import get_recorder
 
 # GR00T DROID images are sent as HWC uint8 at 180x320, then the N1.7 processor
 # applies its own SmallestMaxSize/center-crop transforms. Do not letterbox here.
@@ -211,6 +212,9 @@ class GR00TDroidJointposClient(InferenceClient):
         self.open_loop_horizon = int(open_loop_horizon)
         print(f"[{self.__class__.__name__}] Connecting to GR00T policy server at {remote_host}:{remote_port}...")
         self.client = GR00TPolicyClient(host=remote_host, port=remote_port, api_token=api_token)
+        recorder = get_recorder()
+        if recorder is not None:
+            recorder.wrap_gr00t(self.client)
         print(
             f"[{self.__class__.__name__}] Connected; "
             f"open_loop_horizon={self.open_loop_horizon}, resize=no_pad_stretch_area."

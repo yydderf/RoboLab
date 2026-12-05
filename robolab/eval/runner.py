@@ -157,6 +157,7 @@ def run_evaluation(
     from robolab.core.utils.adaptive_sampling import count_task_episodes
     from robolab.core.utils.print_utils import print_experiment_summary
     from robolab.eval.episode import run_episode
+    from robolab.eval.mcs_recorder import get_recorder
     from robolab.eval.summarize import summarize_run
     from robolab.eval.run_utils import is_evaluation_complete, is_run_complete
 
@@ -274,6 +275,10 @@ def run_evaluation(
                 # property and no longer supplies the legacy args.headless.
                 has_gui = env.sim.has_gui
                 headless = not (has_gui() if callable(has_gui) else has_gui)
+                recorder = get_recorder()
+                if recorder is not None:
+                    recorder.begin_episode(task=task_env, seed=args.seed, num_envs=num_envs,
+                                           open_loop_horizon=getattr(client, "open_loop_horizon", None))
                 env_results, msgs, timing = episode_runner(
                     env=env,
                     env_cfg=env_cfg,
@@ -284,6 +289,8 @@ def run_evaluation(
                     headless=headless,
                     enable_gt_state=args.enable_gt_state,
                 )
+                if recorder is not None:
+                    recorder.end_episode(success=bool(env_results[0]["success"]))
 
                 episode_results = summarize_run(
                     env_results=env_results,

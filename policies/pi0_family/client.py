@@ -8,6 +8,7 @@ from openpi_client import image_tools, websocket_client_policy
 
 from robolab.core.task.instruction import InstructionInput, instruction_text
 from robolab.eval.base_client import InferenceClient
+from robolab.eval.mcs_recorder import get_recorder
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +61,13 @@ class Pi0DroidJointposClient(InferenceClient):
 
     def _connect(self):
         if self._remote_uri is not None:
-            return websocket_client_policy.WebsocketClientPolicy(self._remote_uri)
-        return websocket_client_policy.WebsocketClientPolicy(self._remote_host, self._remote_port)
+            policy = websocket_client_policy.WebsocketClientPolicy(self._remote_uri)
+        else:
+            policy = websocket_client_policy.WebsocketClientPolicy(self._remote_host, self._remote_port)
+        recorder = get_recorder()
+        if recorder is not None:
+            recorder.wrap_openpi(policy, vla=self.policy_variant, server=self._display)
+        return policy
 
     def _infer_with_retry(self, request: dict, max_retries: int = 3) -> dict:
         """Call server, reconnecting up to ``max_retries`` times on connection drop."""

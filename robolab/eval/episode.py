@@ -58,6 +58,7 @@ from robolab.core.task.instruction import TrackedInstructionFields, primary_inst
 from robolab.core.utils.video_utils import VideoWriter
 from robolab.core.world.world_state import get_world
 from robolab.eval.base_client import InferenceClient
+from robolab.eval.mcs_recorder import get_recorder
 
 
 def run_episode(
@@ -156,9 +157,12 @@ def run_episode(
     timeline = omni.timeline.get_timeline_interface()
     kit_app = omni.kit.app.get_app()
 
+    recorder = get_recorder()
     actual_steps = 0
     try:
         for step in tqdm(range(max_steps)):
+            if recorder is not None:
+                recorder.set_step(step)
 
             while not timeline.is_playing():
                 kit_app.update()
